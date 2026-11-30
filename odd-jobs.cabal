@@ -1,10 +1,10 @@
 cabal-version: 1.12
 
--- This file has been generated from package.yaml by hpack version 0.35.2.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: dff1ced317b40e54688799203ec3743b119bf71f2fc98109a5e79f12c6e10fba
+-- hash: "7Yu\157\182\&2\161\250\227\187\140'x<@\t\144\212\&6\190uO\155o\165j\212\DC2\"$\222["
 
 name:           odd-jobs
 version:        0.2.3
@@ -57,8 +57,8 @@ library
       OddJobs.Types
       OddJobs.ConfigBuilder
   other-modules:
-      UI
       OddJobs.Job.Query
+      UI
       Paths_odd_jobs
   hs-source-dirs:
       src
@@ -91,7 +91,7 @@ library
     , mtl
     , optparse-applicative
     , postgresql-simple
-    , resource-pool >= 0.4.0.0 && < 0.5.0.0
+    , resource-pool >=0.4.0.0 && <0.5.0.0
     , safe
     , servant
     , servant-lucid
@@ -117,8 +117,8 @@ executable devel
       OddJobs.ConfigBuilder
       OddJobs.Endpoints
       OddJobs.Job
-      OddJobs.Migrations
       OddJobs.Job.Query
+      OddJobs.Migrations
       OddJobs.Types
       OddJobs.Web
       UI
@@ -157,7 +157,7 @@ executable devel
     , odd-jobs
     , optparse-applicative
     , postgresql-simple
-    , resource-pool
+    , resource-pool >=0.4.0.0 && <0.5.0.0
     , safe
     , servant
     , servant-lucid
@@ -196,6 +196,7 @@ executable odd-jobs-cli-example
     , async ==2.2.4
     , base >=4.7 && <5
     , bytestring
+    , containers
     , directory
     , either
     , fast-logger
@@ -211,7 +212,7 @@ executable odd-jobs-cli-example
     , odd-jobs
     , optparse-applicative
     , postgresql-simple
-    , resource-pool
+    , resource-pool >=0.4.0.0 && <0.5.0.0
     , safe
     , servant
     , servant-lucid
@@ -239,6 +240,7 @@ test-suite jobrunner
       OddJobs.ConfigBuilder
       OddJobs.Endpoints
       OddJobs.Job
+      OddJobs.Job.Query
       OddJobs.Migrations
       OddJobs.Types
       OddJobs.Web
@@ -281,7 +283,7 @@ test-suite jobrunner
     , optparse-applicative
     , postgresql-simple
     , random
-    , resource-pool
+    , resource-pool >=0.4.0.0 && <0.5.0.0
     , safe
     , servant
     , servant-lucid
