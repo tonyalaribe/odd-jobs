@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: "7Yu\157\182\&2\161\250\227\187\140'x<@\t\144\212\&6\190uO\155o\165j\212\DC2\"$\222["
+-- hash: "z\180\193\195\195\DC1\149\198\159\181\231\136Z\182\181\130>Mh\141?P\241\154\240\169\tcx\252\DLE\225"
 
 name:           odd-jobs
 version:        0.2.3
@@ -101,7 +101,6 @@ library
     , text
     , text-conversions
     , time
-    , timing-convenience
     , unix
     , unliftio
     , unliftio-core
@@ -167,7 +166,6 @@ executable devel
     , text
     , text-conversions
     , time
-    , timing-convenience
     , unix
     , unliftio
     , unliftio-core
@@ -222,7 +220,6 @@ executable odd-jobs-cli-example
     , text
     , text-conversions
     , time
-    , timing-convenience
     , unix
     , unliftio
     , unliftio-core
