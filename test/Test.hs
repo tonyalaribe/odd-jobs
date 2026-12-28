@@ -46,9 +46,11 @@ import Data.Ord (comparing, Down(..))
 import Data.Maybe (fromMaybe)
 import qualified OddJobs.ConfigBuilder as Job
 import UnliftIO
+import UnliftIO.Concurrent (threadDelay)
 import Control.Exception (ArithException)
 import Data.Bifunctor(first)
 import System.Environment (lookupEnv)
+import qualified System.Timeout as Timeout
 
 $(Aeson.deriveJSON Aeson.defaultOptions ''Seconds)
 
@@ -90,6 +92,7 @@ tests appPool jobPool = testGroup "All tests"
                              , testEnsureShutdown appPool jobPool
                              , testGracefulShutdown appPool jobPool
                              , testPushFailedJobEndQueue jobPool
+                             , testSaturatedPoller jobPool
                              , testRetryBackoff appPool jobPool
                              , testJobDeletion appPool jobPool
                              , testGroup "callback tests"
@@ -426,6 +429,34 @@ testPushFailedJobEndQueue jobPool = testCase "testPushFailedJobEndQueue" $ do
       assertEqual
         "Expecting the current job to be 2 since job 1 has been modified"
         (jobId job2) resId
+
+testSaturatedPoller :: Pool Connection -> TestTree
+testSaturatedPoller jobPool = testCase "saturated poller backs off without waiting a full polling interval" $
+  withRandomTable jobPool $ \tname -> do
+    let newJob = void $ Pool.withResource jobPool $ \conn -> Job.createJob conn tname (PayloadSucceed 0)
+    newJob
+    started <- newEmptyMVar
+    release <- newEmptyMVar
+    checks <- newIORef (0 :: Int)
+    threads <- newIORef mempty
+    let logger _ = \case
+          Job.LogText "NOT polling the job queue due to concurrency control" -> atomicModifyIORef' checks (\n -> (n + 1, ()))
+          _ -> pure ()
+        config = Job.mkConfig logger tname jobPool (Job.MaxConcurrentJobs 1)
+          (\_ -> putMVar started () >> readMVar release)
+          (\cfg -> cfg { Job.cfgPollingInterval = 30 })
+        env = Job.RunnerEnv { Job.envConfig = config, Job.envJobThreadsRef = threads }
+        awaitStart msg = Timeout.timeout 3000000 (takeMVar started) >>= assertEqual msg (Just ())
+    -- Occupy the slot before polling starts: a poller that finds no eligible job sleeps for the full interval.
+    void $ runReaderT (Job.pollRunJob "saturated-test" Nothing) env
+    awaitStart "first job must occupy the only slot"
+    newJob
+    withAsync (runReaderT Job.jobPoller env) $ \_ -> flip finally (tryPutMVar release ()) $ do
+      threadDelay 1000000
+      count <- readIORef checks
+      assertBool ("expected about 10 capacity checks in 1s, got " <> show count) (count >= 2 && count <= 12)
+      putMVar release ()
+      awaitStart "queued job must start soon after the slot frees up"
 
 testOnJobFailed appPool jobPool = testCase "job error handler" $ do
   withRandomTable jobPool $ \tname -> do

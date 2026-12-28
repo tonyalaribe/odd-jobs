@@ -564,7 +564,11 @@ jobPoller = do
   forever $ do
     concurencyPolicy <- withResource pool concurrencyControlFn
     case concurencyPolicy of
-      DontPoll -> log LevelWarn $ LogText "NOT polling the job queue due to concurrency control"
+      DontPoll -> do
+        log LevelWarn $ LogText "NOT polling the job queue due to concurrency control"
+        -- Without a delay this loop spins. cfgPollingInterval is too long here: a slot
+        -- usually frees up in milliseconds, and waiting for it would stall a backlog.
+        threadDelay 100000
       PollAny -> void $ pollRunJob processName Nothing
       PollWithResources resCfg -> void $ pollRunJob processName (Just resCfg)
 
